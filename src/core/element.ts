@@ -51,6 +51,7 @@ export class LithaLoaderElement extends HTMLElement {
         <div class="stage">
           <div class="visual"></div>
           <div class="steam" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="spray-fx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <p class="status" id="status" aria-live="polite"></p>
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="title"><div></div></div>
