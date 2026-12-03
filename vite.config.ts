@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 
-// Library build: ESM + UMD, everything inlined (sprites included as data URLs when small).
+// Library build: ESM + UMD. Sprite sheets in sprites/ are copied next to the bundle.
 export default defineConfig({
+  publicDir: 'sprites',
   build: {
     lib: {
       entry: 'src/index.ts',
@@ -9,7 +10,6 @@ export default defineConfig({
       fileName: 'litha-barista-loader',
       formats: ['es', 'umd'],
     },
-    assetsInlineLimit: 200_000,
     sourcemap: true,
   },
   test: {

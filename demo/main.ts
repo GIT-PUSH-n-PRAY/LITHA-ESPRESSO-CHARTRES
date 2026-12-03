@@ -1,4 +1,8 @@
-import { LithaLoader, type Drink } from '../src/index';
+import { LithaLoader, preloadDrinks, setSpriteBase, type Drink } from '../src/index';
+
+// The demo serves the sheets from its own folder.
+setSpriteBase(new URL('./', document.baseURI).href);
+preloadDrinks(['espresso']);
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
 let drink: Drink = 'espresso';

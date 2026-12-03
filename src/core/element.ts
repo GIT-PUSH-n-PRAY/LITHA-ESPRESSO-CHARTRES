@@ -1,5 +1,5 @@
-import type { Drink, LoaderEventDetail, LoaderOptions, Phase, SpriteManifest } from '../../shared/types';
-import { SPRITES } from '../assets/sprites';
+import type { Drink, LoaderEventDetail, LoaderOptions, Phase } from '../../shared/types';
+import { isLoaded, preload, sheetFor, sheetUrl } from '../render/sheets';
 import { paintSprite, spriteStyle } from '../render/sprite';
 import { machineSvg, paintSvg } from '../render/svg-machine';
 import { DRINK_NAMES, RSE_MESSAGES, UI_TEXT, messageFor } from '../i18n/fr';
@@ -7,7 +7,6 @@ import { STYLES } from '../ui/styles';
 import { Sound } from '../ui/sound';
 import { LOOP, PRESSURE, clamp, frameFor, phaseFor } from './phases';
 
-const manifest: SpriteManifest = SPRITES;
 const READY_HOLD_MS = 1200;
 const FINISH_MS = 700;
 const MESSAGE_EVERY_MS = 4000;
@@ -252,12 +251,23 @@ export class LithaLoaderElement extends HTMLElement {
 
   private renderVisual(drink: Drink | 'error'): void {
     const visual = this.$('.visual');
-    const sheet = manifest[drink] ?? (drink === 'ristretto' ? manifest.espresso : undefined);
-    if (sheet) {
-      visual.innerHTML = `<div class="sprite" role="img" aria-label=""></div>`;
-      visual.firstElementChild!.setAttribute('style', spriteStyle(sheet));
+    const sheet = sheetFor(drink);
+    if (sheet && isLoaded(sheet)) {
+      visual.innerHTML = `<div class="sprite"></div>`;
+      visual.firstElementChild!.setAttribute('style', spriteStyle({ ...sheet, src: sheetUrl(sheet) }));
       visual.dataset.mode = 'sprite';
-    } else if (visual.dataset.mode !== 'svg') {
+      return;
+    }
+    if (sheet) {
+      // Show the vector machine while the sheet downloads, then swap.
+      void preload(sheet).then((ok) => {
+        if (ok && this.isOpen && this.sheetKey() === drink) {
+          this.renderVisual(drink);
+          this.paint();
+        }
+      });
+    }
+    if (visual.dataset.mode !== 'svg') {
       visual.innerHTML = machineSvg();
       visual.dataset.mode = 'svg';
     }
@@ -287,7 +297,7 @@ export class LithaLoaderElement extends HTMLElement {
       if (phase !== this.phase) this.setPhase(phase);
     }
     const bar = this.phase === 'error' ? 4 + Math.random() * 7 : PRESSURE[this.phase];
-    const sheet = manifest[this.sheetKey()] ?? (drink === 'ristretto' ? manifest.espresso : undefined);
+    const sheet = sheetFor(this.sheetKey());
     const visual = this.$('.visual');
     if (sheet && visual.dataset.mode === 'sprite') {
       const frame =
