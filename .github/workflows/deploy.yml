@@ -28,15 +28,15 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run build:demo
-      - if: github.ref == 'refs/heads/main'
+      - if: github.ref == 'refs/heads/main' && !github.event.repository.private
         uses: actions/configure-pages@v5
-      - if: github.ref == 'refs/heads/main'
+      - if: github.ref == 'refs/heads/main' && !github.event.repository.private
         uses: actions/upload-pages-artifact@v3
         with:
           path: demo-dist
 
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
     needs: build
     runs-on: ubuntu-latest
     environment:
