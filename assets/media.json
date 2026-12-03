@@ -1,0 +1,49 @@
+{
+  "espresso": [
+    {
+      "file": "espresso.mp4"
+    }
+  ],
+  "cappuccino": {
+    "segments": [
+      {
+        "file": "cup-pour.mp4",
+        "from": 4.25
+      },
+      {
+        "file": "cappuccino.mp4"
+      }
+    ],
+    "webmCrf": 46,
+    "mp4Crf": 32
+  },
+  "cafe-creme": {
+    "segments": [
+      {
+        "file": "cup-pour.mp4",
+        "from": 4.25
+      },
+      {
+        "file": "cafe-creme.mp4"
+      }
+    ],
+    "webmCrf": 45,
+    "mp4Crf": 32
+  },
+  "latte-macchiato": {
+    "segments": [
+      {
+        "file": "macchiato-milk.mp4"
+      },
+      {
+        "file": "macchiato-shot.mp4",
+        "from": 0.25
+      }
+    ],
+    "webmCrf": 42,
+    "mp4Crf": 31
+  },
+  "error": {
+    "still": "error.png"
+  }
+}

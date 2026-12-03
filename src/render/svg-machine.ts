@@ -1,6 +1,6 @@
 import type { Drink, Phase } from '../../shared/types';
 
-// Vector fallback: used before the sprite sheets are ready, and as a tiny alternative to them.
+// Vector fallback: shown while a drink clip downloads, and when video cannot play.
 // Front view: green machine, horizontal bottomless portafilter, double-walled glass.
 
 const GLASS_TOP = 150;

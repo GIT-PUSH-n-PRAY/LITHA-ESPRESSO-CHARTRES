@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LithaLoader, clamp, frameFor, phaseFor } from '../src/index';
+import { LithaLoader, clamp, frameFor, phaseFor, progressAt, timeFor } from '../src/index';
 
 function mockReducedMotion(on: boolean) {
   window.matchMedia = vi.fn().mockImplementation((q: string) => ({
@@ -38,6 +38,13 @@ describe('phases', () => {
   it('stops ristretto before the blonding frames', () => {
     expect(frameFor('espresso', 100, 11)).toBe(10);
     expect(frameFor('ristretto', 100, 11)).toBe(6);
+  });
+
+  it('maps progress to clip time and back', () => {
+    expect(timeFor('espresso', 50, 5)).toBeCloseTo(2.5);
+    expect(timeFor('ristretto', 100, 5)).toBeCloseTo(3);
+    expect(progressAt('espresso', 2.5, 5)).toBeCloseTo(50);
+    expect(progressAt('ristretto', 3, 5)).toBeCloseTo(100);
   });
 });
 

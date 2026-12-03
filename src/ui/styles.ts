@@ -16,7 +16,6 @@ export const STYLES = /* css */ `
 .backdrop {
   position: absolute; inset: 0;
   background: rgb(10 20 14 / 0.55);
-  backdrop-filter: blur(3px);
   animation: fade .25s ease-out;
 }
 .dialog {
@@ -39,7 +38,8 @@ export const STYLES = /* css */ `
 .title { margin: 0 0 8px; font-size: 1rem; font-weight: 700; color: var(--litha-primary); }
 .stage { position: relative; margin: 0 auto; width: 100%; max-width: 280px; }
 .machine { display: block; width: 100%; height: auto; }
-.sprite { width: 100%; background-repeat: no-repeat; border-radius: 12px; }
+.clip { display: block; width: 100%; height: auto; border-radius: 12px; background: #141816; pointer-events: none; }
+.still { width: 100%; background-size: cover; background-repeat: no-repeat; border-radius: 12px; }
 .steam { position: absolute; left: 50%; top: 52%; width: 40px; height: 60px; transform: translateX(-50%); pointer-events: none; opacity: 0; transition: opacity .6s; }
 .steam span {
   position: absolute; bottom: 0; width: 6px; height: 34px; border-radius: 50%;
@@ -52,9 +52,9 @@ export const STYLES = /* css */ `
 .steam span:nth-child(3) { left: 28px; animation-delay: 1.6s; }
 :host([phase="ready"]) .steam { opacity: 1; }
 :host([phase="error"]) .stage { animation: shake .35s linear infinite; }
-/* Channeling spurts drawn over the still error frame (sprite mode). */
+/* Channeling spurts drawn over the still error frame (still mode). */
 .spray-fx { position: absolute; left: var(--litha-spout-x, 50%); top: var(--litha-spout-y, 58%); width: 0; height: 0; display: none; pointer-events: none; }
-:host([phase="error"]) .visual[data-mode="sprite"] ~ .spray-fx { display: block; }
+:host([phase="error"]) .visual[data-mode="still"] ~ .spray-fx { display: block; }
 .spray-fx i {
   position: absolute; left: 0; top: 0; width: 4px; height: 4px; border-radius: 50%;
   background: #d7b48a; opacity: 0;

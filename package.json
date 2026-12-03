@@ -36,7 +36,7 @@
     "dev": "vite --config vite.demo.config.ts",
     "build": "vite build && tsc -p tsconfig.build.json",
     "build:demo": "vite build --config vite.demo.config.ts",
-    "sprites": "node scripts/build-sprites.mjs",
+    "media": "node scripts/build-media.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

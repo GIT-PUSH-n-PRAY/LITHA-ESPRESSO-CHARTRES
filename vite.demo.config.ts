@@ -4,6 +4,6 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: 'demo',
   base: './',
-  publicDir: '../sprites',
+  publicDir: '../media',
   build: { outDir: '../demo-dist', emptyOutDir: true },
 });

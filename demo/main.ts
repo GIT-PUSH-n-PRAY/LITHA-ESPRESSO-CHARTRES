@@ -1,7 +1,7 @@
-import { LithaLoader, preloadDrinks, setSpriteBase, type Drink } from '../src/index';
+import { LithaLoader, preloadDrinks, setMediaBase, type Drink } from '../src/index';
 
-// The demo serves the sheets from its own folder.
-setSpriteBase(new URL('./', document.baseURI).href);
+// The demo serves the drink clips from its own folder.
+setMediaBase(new URL('./', document.baseURI).href);
 preloadDrinks(['espresso']);
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -67,8 +67,8 @@ $('#brew').addEventListener('click', async () => {
     // Fake network: uneven chunks, like a real download.
     let p = 0;
     while (p < 100 && LithaLoader.isOpen) {
-      await wait(250 + Math.random() * 450);
-      p = Math.min(100, p + 2 + Math.random() * 9);
+      await wait(120 + Math.random() * 180);
+      p = Math.min(100, p + 1 + Math.random() * 3);
       LithaLoader.setProgress(p);
     }
     await LithaLoader.stop();

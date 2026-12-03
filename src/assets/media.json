@@ -1,0 +1,35 @@
+{
+  "clips": {
+    "espresso": {
+      "src": "espresso",
+      "w": 360,
+      "h": 482,
+      "duration": 5.017
+    },
+    "cappuccino": {
+      "src": "cappuccino",
+      "w": 360,
+      "h": 480,
+      "duration": 5.817
+    },
+    "cafe-creme": {
+      "src": "cafe-creme",
+      "w": 360,
+      "h": 480,
+      "duration": 5.833
+    },
+    "latte-macchiato": {
+      "src": "latte-macchiato",
+      "w": 360,
+      "h": 480,
+      "duration": 9.817
+    }
+  },
+  "stills": {
+    "error": {
+      "src": "error.webp",
+      "w": 360,
+      "h": 480
+    }
+  }
+}

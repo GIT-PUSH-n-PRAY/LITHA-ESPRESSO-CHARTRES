@@ -50,16 +50,28 @@ export interface LithaLoaderAPI {
 /** One phase range per drink, in progress percent. */
 export type PhaseRange = [Phase, number, number];
 
-/** Sprite sheet description, produced by scripts/build-sprites.mjs. */
-export interface SpriteSheet {
+/** One drink clip, produced by scripts/build-media.mjs (<src>.webm and <src>.mp4). */
+export interface MediaClip {
+  /** Base name of the files, without extension. */
   src: string;
-  frames: number;
-  /** Size of one frame in px. */
+  /** Size in px. */
+  w: number;
+  h: number;
+  /** Length in seconds. */
+  duration: number;
+}
+
+/** A single image (error state). */
+export interface MediaStill {
+  src: string;
   w: number;
   h: number;
 }
 
-export type SpriteManifest = Partial<Record<Drink | 'error', SpriteSheet>>;
+export interface MediaManifest {
+  clips: Partial<Record<Drink, MediaClip>>;
+  stills: Partial<Record<Drink | 'error', MediaStill>>;
+}
 
 export interface LoaderEventDetail {
   value: number | null;

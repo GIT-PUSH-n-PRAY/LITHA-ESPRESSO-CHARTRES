@@ -1,15 +1,25 @@
-import type { Drink, LoaderEventDetail, LoaderOptions, Phase } from '../../shared/types';
-import { isLoaded, preload, sheetFor, sheetUrl } from '../render/sheets';
-import { paintSprite, spriteStyle } from '../render/sprite';
+import type { Drink, LoaderEventDetail, LoaderOptions, MediaClip, Phase } from '../../shared/types';
+import { clipFor, isStillLoaded, loadClip, loadStill, loadedClip, stillFor, stillUrl } from '../render/media';
 import { machineSvg, paintSvg } from '../render/svg-machine';
 import { DRINK_NAMES, RSE_MESSAGES, UI_TEXT, messageFor } from '../i18n/fr';
 import { STYLES } from '../ui/styles';
 import { Sound } from '../ui/sound';
-import { LOOP, PRESSURE, clamp, frameFor, phaseFor } from './phases';
+import { LOOP, PRESSURE, clamp, phaseFor, progressAt, timeFor } from './phases';
 
 const READY_HOLD_MS = 1200;
 const FINISH_MS = 700;
 const MESSAGE_EVERY_MS = 4000;
+/** Clip playback speed while following the real progress. */
+const CHASE_MIN_RATE = 0.25;
+const CHASE_MAX_RATE = 3;
+/** The clip closes a lag in about this many seconds, on top of the progress speed. */
+const CHASE_CATCHUP_S = 1;
+/** How far (s) the clip may run ahead of the progress before it waits. */
+const CHASE_MAX_LEAD_S = 0.3;
+/** Window used to measure how fast the progress moves. */
+const SPEED_WINDOW_MS = 1500;
+/** Highest speed used to serve the rest of the clip within FINISH_MS. */
+const FINISH_MAX_RATE = 16;
 
 const FOCUSABLE = 'button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -38,6 +48,10 @@ export class LithaLoaderElement extends HTMLElement {
   private previousFocus: Element | null = null;
   private finishing: Promise<void> | null = null;
   private sound = new Sound();
+  private video: HTMLVideoElement | null = null;
+  private clip: MediaClip | null = null;
+  /** Recent [time, progress] samples, to follow the load at its own pace. */
+  private history: Array<[number, number]> = [];
 
   constructor() {
     super();
@@ -105,9 +119,15 @@ export class LithaLoaderElement extends HTMLElement {
     this.updateSoundButton();
 
     this.progress = options.progress == null ? null : clamp(options.progress);
+    this.history = this.progress == null ? [] : [[performance.now(), this.progress]];
     this.shown = this.progress ?? LOOP[this.opts.drink].from;
     this.toggleAttribute('indeterminate', this.progress === null);
     this.setPhase(phaseFor(this.opts.drink, this.shown), true);
+    if (this.videoMode()) {
+      this.video!.pause();
+      this.setRate(1);
+      this.seek(timeFor(this.opts.drink, this.shown, this.clip!.duration));
+    }
 
     if (!this.isOpen) {
       this.previousFocus = document.activeElement;
@@ -124,6 +144,9 @@ export class LithaLoaderElement extends HTMLElement {
   setProgress(value: number): void {
     if (!this.isOpen || this.phase === 'error' || this.finishing) return;
     this.progress = clamp(Number(value));
+    const now = performance.now();
+    this.history.push([now, this.progress]);
+    while (this.history.length > 2 && now - this.history[0][0] > SPEED_WINDOW_MS) this.history.shift();
     this.removeAttribute('indeterminate');
     if (reducedMotion()) this.shown = this.progress;
     this.paint();
@@ -136,19 +159,8 @@ export class LithaLoaderElement extends HTMLElement {
     if (this.finishing) return this.finishing;
     this.finishing = new Promise<void>((resolve) => {
       this.removeAttribute('indeterminate');
-      const from = this.shown;
-      const start = performance.now();
-      const duration = reducedMotion() ? 0 : FINISH_MS * ((100 - from) / 100);
       this.stopLoop();
-      const step = (now: number) => {
-        const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
-        this.shown = from + (100 - from) * t;
-        this.progress = this.shown;
-        this.paint();
-        if (t < 1) {
-          this.raf = requestAnimationFrame(step);
-          return;
-        }
+      const done = () => {
         this.setPhase('ready');
         this.$('.dialog').setAttribute('aria-busy', 'false');
         this.sound.stopPump();
@@ -159,6 +171,51 @@ export class LithaLoaderElement extends HTMLElement {
           resolve();
         }, READY_HOLD_MS);
       };
+      const start = performance.now();
+      const video = this.videoMode() ? this.video : null;
+      if (video && this.clip) {
+        // Serve the rest of the real clip, sped up to fit in FINISH_MS.
+        const end = this.clipEnd();
+        const remaining = Math.max(0, end - video.currentTime);
+        if (reducedMotion() || remaining < 0.05) {
+          this.seek(end);
+          this.shown = this.progress = 100;
+          this.paint();
+          done();
+          return;
+        }
+        this.setRate(clamp(remaining / (FINISH_MS / 1000), 1, FINISH_MAX_RATE));
+        this.playVideo();
+        const step = (now: number) => {
+          const late = now - start > FINISH_MS + 600;
+          if (video.currentTime >= end - 0.04 || video.ended || late) {
+            video.pause();
+            if (late) this.seek(end);
+            this.shown = this.progress = 100;
+            this.paint();
+            done();
+            return;
+          }
+          this.shown = this.progress = progressAt(this.opts.drink, video.currentTime, this.clip!.duration);
+          this.paint();
+          this.raf = requestAnimationFrame(step);
+        };
+        this.raf = requestAnimationFrame(step);
+        return;
+      }
+      const from = this.shown;
+      const duration = reducedMotion() ? 0 : FINISH_MS * ((100 - from) / 100);
+      const step = (now: number) => {
+        const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
+        this.shown = from + (100 - from) * t;
+        this.progress = this.shown;
+        this.paint();
+        if (t < 1) {
+          this.raf = requestAnimationFrame(step);
+          return;
+        }
+        done();
+      };
       this.raf = requestAnimationFrame(step);
     });
     return this.finishing;
@@ -167,6 +224,7 @@ export class LithaLoaderElement extends HTMLElement {
   fail(message?: string): void {
     if (!this.isOpen) return;
     this.stopLoop();
+    this.video?.pause();
     this.stopMessages();
     this.sound.stopPump();
     this.removeAttribute('indeterminate');
@@ -182,6 +240,7 @@ export class LithaLoaderElement extends HTMLElement {
   close(): void {
     if (!this.isOpen) return;
     this.stopLoop();
+    this.video?.pause();
     this.stopMessages();
     this.sound.setEnabled(false, false);
     this.removeAttribute('open');
@@ -193,6 +252,7 @@ export class LithaLoaderElement extends HTMLElement {
 
   disconnectedCallback(): void {
     this.stopLoop();
+    this.video?.pause();
     this.stopMessages();
     this.sound.dispose();
   }
@@ -255,32 +315,146 @@ export class LithaLoaderElement extends HTMLElement {
     }
   }
 
-  private sheetKey(): Drink | 'error' {
+  private visualKey(): Drink | 'error' {
     return this.phase === 'error' ? 'error' : this.opts.drink;
   }
 
-  private renderVisual(drink: Drink | 'error'): void {
+  private videoMode(): boolean {
+    return this.$('.visual').dataset.mode === 'video' && !!this.video && !!this.clip;
+  }
+
+  private renderVisual(key: Drink | 'error'): void {
     const visual = this.$('.visual');
-    const sheet = sheetFor(drink);
-    if (sheet && isLoaded(sheet)) {
-      visual.innerHTML = `<div class="sprite"></div>`;
-      visual.firstElementChild!.setAttribute('style', spriteStyle({ ...sheet, src: sheetUrl(sheet) }));
-      visual.dataset.mode = 'sprite';
+    if (key === 'error') {
+      const still = stillFor('error');
+      if (still && isStillLoaded(still)) {
+        this.video?.pause();
+        visual.innerHTML = '<div class="still"></div>';
+        const el = visual.firstElementChild as HTMLElement;
+        el.style.backgroundImage = `url("${stillUrl(still)}")`;
+        el.style.aspectRatio = `${still.w} / ${still.h}`;
+        visual.dataset.mode = 'still';
+        return;
+      }
+      if (still) {
+        void loadStill(still).then((ok) => {
+          if (ok && this.isOpen && this.visualKey() === 'error') this.renderVisual('error');
+        });
+      }
+      this.showSvg();
       return;
     }
-    if (sheet) {
-      // Show the vector machine while the sheet downloads, then swap.
-      void preload(sheet).then((ok) => {
-        if (ok && this.isOpen && this.sheetKey() === drink) {
-          this.renderVisual(drink);
+
+    const clip = clipFor(key);
+    const url = clip ? loadedClip(clip) : null;
+    if (clip && url) {
+      let video = this.video;
+      if (!video) {
+        video = document.createElement('video');
+        video.className = 'clip';
+        video.muted = true;
+        video.defaultMuted = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        video.setAttribute('muted', '');
+        video.setAttribute('playsinline', '');
+        video.setAttribute('disablepictureinpicture', '');
+        video.setAttribute('aria-hidden', 'true');
+        video.setAttribute('tabindex', '-1');
+        this.video = video;
+      }
+      if (video.getAttribute('src') !== url) video.setAttribute('src', url);
+      video.style.aspectRatio = `${clip.w} / ${clip.h}`;
+      this.clip = clip;
+      if (visual.firstElementChild !== video) visual.replaceChildren(video);
+      visual.dataset.mode = 'video';
+      this.seek(timeFor(this.opts.drink, this.shown, clip.duration));
+      return;
+    }
+    if (clip) {
+      // Show the vector machine while the clip downloads, then swap.
+      void loadClip(clip).then((ok) => {
+        if (ok && this.isOpen && this.visualKey() === key) {
+          this.renderVisual(key);
           this.paint();
         }
       });
     }
+    this.showSvg();
+  }
+
+  private showSvg(): void {
+    const visual = this.$('.visual');
+    this.video?.pause();
     if (visual.dataset.mode !== 'svg') {
       visual.innerHTML = machineSvg();
       visual.dataset.mode = 'svg';
     }
+  }
+
+  private clipEnd(): number {
+    return this.clip ? timeFor(this.opts.drink, 100, this.clip.duration) : 0;
+  }
+
+  private seek(time: number): void {
+    const video = this.video;
+    if (!video) return;
+    try {
+      video.currentTime = Math.max(0, time);
+    } catch {
+      // Not seekable yet: the first frame shows until metadata arrives.
+    }
+  }
+
+  private setRate(rate: number): void {
+    const video = this.video;
+    if (!video || Math.abs(video.playbackRate - rate) < 0.05) return;
+    try {
+      video.playbackRate = rate;
+    } catch {
+      video.playbackRate = Math.min(rate, 4);
+    }
+  }
+
+  private playVideo(): void {
+    const video = this.video;
+    if (!video || !video.paused) return;
+    const p = video.play();
+    if (p && typeof p.catch === 'function') p.catch(() => undefined);
+  }
+
+  /** Moves the clip toward the state of the load. Never seeks backward while brewing. */
+  private driveVideo(): void {
+    const video = this.video!;
+    const clip = this.clip!;
+    const drink = this.opts.drink;
+    const end = this.clipEnd();
+    if (reducedMotion()) {
+      video.pause();
+      const target = timeFor(drink, this.progress ?? this.shown, clip.duration);
+      if (Math.abs(video.currentTime - target) > 0.04) this.seek(target);
+    } else if (this.progress === null) {
+      // Indeterminate: loop the range at the clip's real speed.
+      const loop = LOOP[drink];
+      const from = timeFor(drink, loop.from, clip.duration);
+      const to = timeFor(drink, loop.to, clip.duration);
+      if (video.currentTime < from - 0.1 || video.currentTime >= to || video.ended) this.seek(from);
+      this.setRate(1);
+      this.playVideo();
+    } else {
+      // Play at the pace of the load (plus a catch-up term) instead of start-stop jumps.
+      const target = Math.min(end, timeFor(drink, this.progress, clip.duration));
+      const gap = target - video.currentTime;
+      const speed = this.progressSpeed(); // % per second
+      const pace = (speed / 100) * end; // clip seconds per second
+      if (gap < -CHASE_MAX_LEAD_S || video.currentTime >= end - 0.02 || (gap <= 0 && pace === 0)) {
+        video.pause();
+      } else {
+        this.setRate(clamp(pace + gap / CHASE_CATCHUP_S, CHASE_MIN_RATE, CHASE_MAX_RATE));
+        this.playVideo();
+      }
+    }
+    this.shown = progressAt(drink, video.currentTime, clip.duration);
   }
 
   private setPhase(phase: Phase, silent = false): void {
@@ -288,7 +462,7 @@ export class LithaLoaderElement extends HTMLElement {
     const wasError = this.phase === 'error';
     this.phase = phase;
     this.setAttribute('phase', phase);
-    if (changed && (phase === 'error' || wasError)) this.renderVisual(this.sheetKey());
+    if (changed && (phase === 'error' || wasError)) this.renderVisual(this.visualKey());
     if (changed && !silent) {
       const msg = messageFor(this.opts.drink, phase);
       if (msg && this.opts.messages !== false) this.$('.status').textContent = msg;
@@ -307,15 +481,8 @@ export class LithaLoaderElement extends HTMLElement {
       if (phase !== this.phase) this.setPhase(phase);
     }
     const bar = this.phase === 'error' ? 4 + Math.random() * 7 : PRESSURE[this.phase];
-    const sheet = sheetFor(this.sheetKey());
-    const visual = this.$('.visual');
-    if (sheet && visual.dataset.mode === 'sprite') {
-      const frame =
-        this.phase === 'error'
-          ? Math.floor(performance.now() / 120) % sheet.frames
-          : frameFor(drink, this.shown, sheet.frames);
-      paintSprite(visual.firstElementChild as HTMLElement, sheet, frame);
-    } else {
+    const mode = this.$('.visual').dataset.mode;
+    if (mode === 'svg') {
       paintSvg(this.root, drink, this.phase, this.phase === 'error' ? 25 : this.shown, bar);
     }
 
@@ -343,6 +510,9 @@ export class LithaLoaderElement extends HTMLElement {
       this.lastFrameTime = now;
       if (this.phase === 'error') {
         this.paint();
+      } else if (this.videoMode()) {
+        this.driveVideo();
+        this.paint();
       } else if (this.progress === null) {
         if (!reducedMotion()) {
           const loop = LOOP[this.opts.drink];
@@ -363,6 +533,17 @@ export class LithaLoaderElement extends HTMLElement {
   private stopLoop(): void {
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
+  }
+
+  /** Progress speed over the last SPEED_WINDOW_MS, in percent per second. */
+  private progressSpeed(): number {
+    const h = this.history;
+    if (h.length < 2) return 0;
+    const now = performance.now();
+    const [t0, p0] = h[0];
+    const [, p1] = h[h.length - 1];
+    const seconds = Math.max(0.25, (now - t0) / 1000);
+    return Math.max(0, (p1 - p0) / seconds);
   }
 
   private startMessages(): void {

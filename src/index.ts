@@ -1,7 +1,7 @@
 export { LithaLoader, define, TAG } from './core/api';
 export { LithaLoaderElement } from './core/element';
-export { PHASES, LOOP, phaseFor, frameFor, clamp } from './core/phases';
-export { setSpriteBase, preloadDrinks } from './render/sheets';
+export { PHASES, LOOP, phaseFor, frameFor, timeFor, progressAt, clamp } from './core/phases';
+export { setMediaBase, setSpriteBase, preloadDrinks } from './render/media';
 export type {
   Drink,
   Phase,
@@ -9,8 +9,9 @@ export type {
   LoaderTheme,
   LithaLoaderAPI,
   LoaderEventDetail,
-  SpriteManifest,
-  SpriteSheet,
+  MediaManifest,
+  MediaClip,
+  MediaStill,
 } from '../shared/types';
 
 import { define } from './core/api';

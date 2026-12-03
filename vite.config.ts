@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 
-// Library build: ESM + UMD. Sprite sheets in sprites/ are copied next to the bundle.
+// Library build: ESM + UMD. Drink clips in media/ are copied next to the bundle.
 export default defineConfig({
-  publicDir: 'sprites',
+  publicDir: 'media',
   build: {
     lib: {
       entry: 'src/index.ts',

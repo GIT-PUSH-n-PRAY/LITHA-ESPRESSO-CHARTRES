@@ -32,7 +32,10 @@ export const PHASES: Record<Drink, PhaseRange[]> = {
   ],
 };
 
-/** Range looped in indeterminate mode, and how long one loop takes (a real shot: 25-30 s). */
+/**
+ * Range looped in indeterminate mode. Clips loop it at their real speed; `seconds` is the
+ * loop length of the vector fallback (a real shot: 25-30 s).
+ */
 export const LOOP: Record<Drink, { from: number; to: number; seconds: number }> = {
   espresso: { from: 15, to: 75, seconds: 27 },
   ristretto: { from: 15, to: 60, seconds: 18 },
@@ -41,7 +44,7 @@ export const LOOP: Record<Drink, { from: number; to: number; seconds: number }> 
   'cafe-creme': { from: 0, to: 90, seconds: 30 },
 };
 
-/** Share of the sprite sheet a drink uses. Ristretto stops at ~60 % of the espresso frames. */
+/** Share of the clip a drink uses. Ristretto stops at ~60 % of the espresso clip. */
 export const FRAME_CAP: Partial<Record<Drink, number>> = { ristretto: 0.6 };
 
 /** Pressure shown on the gauge for each phase, in bar. */
@@ -76,4 +79,17 @@ export function frameFor(drink: Drink, progress: number, frames: number): number
   const cap = FRAME_CAP[drink] ?? 1;
   const last = Math.max(0, Math.round((frames - 1) * cap));
   return Math.round((clamp(progress) / 100) * last);
+}
+
+/** Clip time (s) shown for a progress value, given the clip length. */
+export function timeFor(drink: Drink, progress: number, duration: number): number {
+  const cap = FRAME_CAP[drink] ?? 1;
+  return (clamp(progress) / 100) * duration * cap;
+}
+
+/** Inverse of timeFor: the progress a clip time stands for. */
+export function progressAt(drink: Drink, time: number, duration: number): number {
+  const cap = FRAME_CAP[drink] ?? 1;
+  const end = duration * cap;
+  return end > 0 ? clamp((time / end) * 100) : 0;
 }
