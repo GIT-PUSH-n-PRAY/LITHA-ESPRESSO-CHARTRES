@@ -14,9 +14,24 @@
       "require": "./dist/litha-barista-loader.umd.cjs"
     }
   },
-  "files": ["dist"],
-  "keywords": ["loader", "spinner", "modal", "web-component", "coffee", "espresso", "accessibility", "litha"],
-  "repository": { "type": "git", "url": "git+https://github.com/git-push-n-pray/litha-espresso-chartres.git" },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "keywords": [
+    "loader",
+    "spinner",
+    "modal",
+    "web-component",
+    "coffee",
+    "espresso",
+    "accessibility",
+    "litha"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/git-push-n-pray/litha-espresso-chartres.git"
+  },
   "scripts": {
     "dev": "vite --config vite.demo.config.ts",
     "build": "vite build && tsc -p tsconfig.build.json",
