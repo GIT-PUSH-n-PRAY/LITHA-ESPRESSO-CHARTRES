@@ -1,0 +1,126 @@
+# Litha Barista Loader
+
+[Français](#français) · [English](#english)
+
+## Français
+
+Un indicateur de chargement en fenêtre modale : une machine à espresso aux couleurs de **Litha Espresso Chartres** prépare votre boisson au rythme du chargement. Pré-infusion, extraction à 9 bars, blonding, latte art : chaque étape suit le vrai geste du barista.
+
+Composant Web autonome (`<litha-loader>`), sans dépendance, utilisable avec n'importe quel framework.
+
+- Démo : _(lien GitHub Pages à venir)_
+- Paquet npm : [`litha-barista-loader`](https://www.npmjs.com/package/litha-barista-loader)
+
+### Installation
+
+```sh
+npm install litha-barista-loader
+```
+
+Ou sans outil de build :
+
+```html
+<script type="module">
+  import { LithaLoader } from 'https://cdn.jsdelivr.net/npm/litha-barista-loader/+esm';
+</script>
+```
+
+### Utilisation
+
+```js
+import { LithaLoader } from 'litha-barista-loader';
+
+// Chargement à durée indéterminée
+LithaLoader.start({ drink: 'espresso' });
+await fetch('/api/data');
+await LithaLoader.stop(); // le café est servi, puis la fenêtre se ferme
+
+// Progression réelle
+LithaLoader.start({ drink: 'cappuccino', progress: 0 });
+LithaLoader.setProgress(42);
+
+// Échec : état « channeling », avec boutons Réessayer / Fermer
+LithaLoader.error('Le serveur ne répond pas.');
+```
+
+### API
+
+| Méthode | Rôle |
+|---|---|
+| `start(options?)` | Ouvre la fenêtre. Sans `progress`, le chargement est indéterminé. |
+| `setProgress(n)` | Progression de 0 à 100 (valeurs hors bornes ramenées dans l'intervalle). |
+| `stop()` | Termine la boisson, la sert, puis ferme. Renvoie une promesse. |
+| `error(message?)` | Affiche l'état d'erreur (channeling). |
+| `isOpen` | `true` si la fenêtre est ouverte. |
+
+Événements (sur l'élément, avec `detail: { value, phase, drink }`) : `litha:start`, `litha:progress`, `litha:done`, `litha:error`, `litha:retry`, `litha:close`.
+
+### Options
+
+| Option | Type | Défaut |
+|---|---|---|
+| `drink` | `'espresso' \| 'ristretto' \| 'cappuccino' \| 'cafe-creme' \| 'latte-macchiato'` | `'espresso'` |
+| `progress` | `number \| null` | `null` (indéterminé) |
+| `messages` | `string[] \| false` | messages barista et RSE Litha |
+| `sound` | `boolean` | `false` : bouton son affiché, son coupé |
+| `closeOnDone` | `boolean` | `true` |
+| `label` | `string` | `'Chargement en cours'` |
+| `theme` | `{ primary, bg, text, crema }` | couleurs Litha |
+
+### Personnalisation
+
+Variables CSS sur `litha-loader` : `--litha-primary` (#00582C), `--litha-bg`, `--litha-text`, `--litha-crema`, `--litha-radius`, `--litha-font`. Parties stylables : `::part(dialog)`, `::part(backdrop)`.
+
+### Accessibilité
+
+`role="dialog"`, `aria-modal`, `aria-busy`, zone `aria-live` pour les étapes, barre de progression annoncée, focus piégé puis rendu à l'élément d'origine. Avec `prefers-reduced-motion: reduce`, plus aucune animation : image fixe et barre de progression.
+
+### Frameworks
+
+```jsx
+// React
+useEffect(() => {
+  if (loading) LithaLoader.start({ drink: 'latte-macchiato' });
+  else LithaLoader.stop();
+}, [loading]);
+```
+
+```js
+// Vue
+watch(loading, (on) => (on ? LithaLoader.start() : LithaLoader.stop()));
+```
+
+### Développement
+
+```sh
+npm install
+npm run dev       # démo sur http://localhost:5173
+npm test          # tests Vitest
+npm run build     # paquet dans dist/
+npm run sprites   # assets/raw/<clip>/*.png -> planches WebP dans src/assets/
+```
+
+### Crédits
+
+Défi « Litha Coffee Loading » proposé par Litha Espresso Chartres pour la Nuit de l'Info 2026. Équipe GIT-PUSH-n-PRAY : _(noms à compléter)_. Visuels générés pour le projet à partir de photos de latte art de l'équipe. Licence MIT.
+
+## English
+
+A loading modal in which a **Litha Espresso Chartres** espresso machine brews your drink in step with your app's loading: pre-infusion, 9-bar extraction, blonding, latte art. A dependency-free Web Component (`<litha-loader>`) that works with any framework.
+
+```sh
+npm install litha-barista-loader
+```
+
+```js
+import { LithaLoader } from 'litha-barista-loader';
+
+LithaLoader.start({ drink: 'espresso' }); // indeterminate
+LithaLoader.setProgress(60);              // real progress, 0-100
+await LithaLoader.stop();                 // serve, then close
+LithaLoader.error();                      // channeling error state
+```
+
+Options, events, CSS variables and accessibility notes are the same as in the French section above. `prefers-reduced-motion` is respected. Sound is procedural (Web Audio, no files) and off by default.
+
+Licence: MIT.
