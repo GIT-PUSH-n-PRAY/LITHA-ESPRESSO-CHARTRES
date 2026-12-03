@@ -55,7 +55,17 @@ export class LithaLoaderElement extends HTMLElement {
         <p class="status" id="status" aria-live="polite"></p>
         <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="title"><div></div></div>
         <div class="meta">
-          <span class="pressure" aria-hidden="true"></span>
+          <span class="gauge" aria-hidden="true">
+            <svg viewBox="0 0 40 40" focusable="false">
+              <circle cx="20" cy="20" r="18" class="gauge-rim"/>
+              <circle cx="20" cy="20" r="15.5" class="gauge-face"/>
+              <path d="M28.49 11.51 A12 12 0 0 1 32 20" class="gauge-zone"/>
+              <g class="gauge-ticks"><line x1="20" y1="5" x2="20" y2="9.5" transform="rotate(-135.0 20 20)"/><line x1="20" y1="5" x2="20" y2="8" transform="rotate(-112.5 20 20)"/><line x1="20" y1="5" x2="20" y2="8" transform="rotate(-90.0 20 20)"/><line x1="20" y1="5" x2="20" y2="9.5" transform="rotate(-67.5 20 20)"/><line x1="20" y1="5" x2="20" y2="8" transform="rotate(-45.0 20 20)"/><line x1="20" y1="5" x2="20" y2="8" transform="rotate(-22.5 20 20)"/><line x1="20" y1="5" x2="20" y2="9.5" transform="rotate(0.0 20 20)"/><line x1="20" y1="5" x2="20" y2="8" transform="rotate(22.5 20 20)"/><line x1="20" y1="5" x2="20" y2="8" transform="rotate(45.0 20 20)"/><line x1="20" y1="5" x2="20" y2="9.5" transform="rotate(67.5 20 20)"/><line x1="20" y1="5" x2="20" y2="8" transform="rotate(90.0 20 20)"/><line x1="20" y1="5" x2="20" y2="8" transform="rotate(112.5 20 20)"/><line x1="20" y1="5" x2="20" y2="9.5" transform="rotate(135.0 20 20)"/></g>
+              <line x1="20" y1="20" x2="20" y2="7" class="gauge-needle"/>
+              <circle cx="20" cy="20" r="2" class="gauge-hub"/>
+            </svg>
+            <span class="pressure"></span>
+          </span>
           <button type="button" class="sound" aria-pressed="false">${UI_TEXT.soundOn}</button>
         </div>
         <div class="actions">
@@ -321,6 +331,8 @@ export class LithaLoaderElement extends HTMLElement {
       progressbar.removeAttribute('aria-valuenow');
     }
     this.$('.pressure').textContent = UI_TEXT.pressure(Math.round(bar));
+    // 0 bar points down-left, 12 bar down-right (270° sweep).
+    this.$('.gauge').style.setProperty('--needle', `${-135 + (Math.min(12, bar) / 12) * 270}deg`);
   }
 
   private startLoop(): void {

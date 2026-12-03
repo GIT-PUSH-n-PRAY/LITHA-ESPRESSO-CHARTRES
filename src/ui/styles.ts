@@ -70,6 +70,20 @@ export const STYLES = /* css */ `
 .bar > div { height: 100%; width: 0; background: var(--litha-primary); transition: width .2s linear; }
 :host([indeterminate]) .bar > div { width: 35%; animation: slide 1.6s ease-in-out infinite; }
 .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: .8rem; opacity: .85; }
+.gauge { display: inline-flex; align-items: center; gap: 6px; }
+.gauge svg { width: 34px; height: 34px; }
+.gauge-rim { fill: #c9cfcc; }
+.gauge-face { fill: #fbfbf8; stroke: #8b9491; stroke-width: .6; }
+.gauge-ticks line { stroke: #2b2b2b; stroke-width: .8; }
+/* 8-10 bar: the extraction sweet spot. */
+.gauge-zone { fill: none; stroke: var(--litha-primary); stroke-width: 2.4; }
+.gauge-needle {
+  stroke: #c0392b; stroke-width: 1.6; stroke-linecap: round;
+  transform-origin: 20px 20px; transform: rotate(var(--needle, -135deg));
+  transition: transform .35s cubic-bezier(.3,1.6,.5,1);
+}
+:host([phase="error"]) .gauge-needle { transition-duration: .12s; }
+.gauge-hub { fill: #2b2b2b; }
 .actions { display: none; gap: 8px; justify-content: center; margin-top: 12px; }
 :host([phase="error"]) .actions { display: flex; }
 button {
@@ -89,7 +103,7 @@ button:focus-visible { outline: 3px solid var(--litha-crema); outline-offset: 2p
 @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 @media (prefers-reduced-motion: reduce) {
   .backdrop, .dialog, .steam span, .spray-fx i, :host([phase="error"]) .stage, :host([indeterminate]) .bar > div { animation: none; }
-  .bar > div { transition: none; }
+  .bar > div, .gauge-needle { transition: none; }
   :host([indeterminate]) .bar > div { width: 100%; opacity: .35; }
 }
 `;
