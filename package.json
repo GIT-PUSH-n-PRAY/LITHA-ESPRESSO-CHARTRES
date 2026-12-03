@@ -1,6 +1,6 @@
 {
   "name": "litha-barista-loader",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "Loader modal framework-agnostic : une machine à espresso Litha remplit une tasse au rythme de votre chargement. Zéro dépendance.",
   "type": "module",
   "license": "MIT",
