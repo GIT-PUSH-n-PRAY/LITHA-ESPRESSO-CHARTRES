@@ -53,7 +53,7 @@ export const STYLES = /* css */ `
 :host([phase="ready"]) .steam { opacity: 1; }
 :host([phase="error"]) .stage { animation: shake .35s linear infinite; }
 /* Channeling spurts drawn over the still error frame (sprite mode). */
-.spray-fx { position: absolute; left: var(--litha-spout-x, 50%); top: var(--litha-spout-y, 47%); width: 0; height: 0; display: none; pointer-events: none; }
+.spray-fx { position: absolute; left: var(--litha-spout-x, 50%); top: var(--litha-spout-y, 58%); width: 0; height: 0; display: none; pointer-events: none; }
 :host([phase="error"]) .visual[data-mode="sprite"] ~ .spray-fx { display: block; }
 .spray-fx i {
   position: absolute; left: 0; top: 0; width: 4px; height: 4px; border-radius: 50%;
