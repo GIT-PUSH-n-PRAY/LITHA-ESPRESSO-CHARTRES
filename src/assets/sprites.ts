@@ -2,4 +2,9 @@
 import type { SpriteManifest } from '../../shared/types';
 
 export const SPRITES: SpriteManifest = {
+  'cafe-creme': { src: 'cafe-creme.webp', frames: 12, w: 240, h: 320 },
+  'cappuccino': { src: 'cappuccino.webp', frames: 12, w: 240, h: 321 },
+  'error': { src: 'error.webp', frames: 2, w: 240, h: 320 },
+  'espresso': { src: 'espresso.webp', frames: 12, w: 240, h: 321 },
+  'latte-macchiato': { src: 'latte-macchiato.webp', frames: 16, w: 240, h: 320 },
 };
