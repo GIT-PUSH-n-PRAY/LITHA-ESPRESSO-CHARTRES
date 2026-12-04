@@ -12,7 +12,7 @@
       "permanent": false
     },
     {
-      "source": "/coffee-background",
+      "source": "/coffee-background/",
       "destination": "/coffee-playground/",
       "permanent": false
     },
