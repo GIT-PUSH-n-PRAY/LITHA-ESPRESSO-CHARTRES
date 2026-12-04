@@ -1,7 +1,7 @@
 name: CI
 
 # Deployment: the "deploy" job ships main to Vercel with the CLI;
-# every push to main goes live at https://gitpushnpray.eu/coffee-background/
+# every push to main goes live at https://gitpushnpray.eu/coffee-playground/
 # PRs and other branches only run the checks.
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - run: npm run build:showcase
 
   deploy:
-    # Production deploy to https://gitpushnpray.eu/coffee-background/
+    # Production deploy to https://gitpushnpray.eu/coffee-playground/
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
@@ -36,7 +36,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: production
-      url: https://gitpushnpray.eu/coffee-background/
+      url: https://gitpushnpray.eu/coffee-playground/
     env:
       VERCEL_ORG_ID: team_tmKkgJvKncX5XBEjunN3sdOu
       VERCEL_PROJECT_ID: prj_Vuu7PwNnDTgkk5sHLdKorDxIeCmN
