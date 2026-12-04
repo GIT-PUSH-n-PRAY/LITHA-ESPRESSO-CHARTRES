@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build:showcase && rm -rf .vercel-out && mkdir -p .vercel-out && cp -r showcase/dist .vercel-out/coffee-background",
+  "outputDirectory": ".vercel-out",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/", "destination": "/coffee-background/", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/coffee-background/(frames|studio|media|assets)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}
