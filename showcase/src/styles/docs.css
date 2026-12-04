@@ -1,0 +1,294 @@
+/* Act III — Developer Reference, Live CSS Token Lab & Litha RSE Manifesto */
+
+.docs-section {
+  background: var(--parchment);
+  color: var(--ink);
+  border-top: 1px solid var(--parchment-border);
+  padding: 76px 20px 64px;
+}
+
+.docs-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: grid;
+  gap: 36px;
+}
+
+.docs-section .section-eyebrow {
+  color: var(--litha-green);
+}
+
+.docs-section .section-title {
+  color: var(--ink);
+}
+
+.docs-section .section-subtitle {
+  color: var(--ink-muted);
+}
+
+.docs-cards-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.doc-panel {
+  border-radius: var(--radius-lg);
+  background: var(--parchment-card);
+  border: 1px solid var(--parchment-border);
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+}
+
+.doc-panel h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--ink);
+}
+
+.doc-panel p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.92rem;
+}
+
+.doc-callout {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(0, 88, 44, 0.07);
+  border-left: 3px solid var(--litha-green);
+  font-size: 0.87rem;
+}
+
+.doc-callout strong {
+  display: block;
+  color: var(--litha-green);
+  margin-bottom: 4px;
+}
+
+.doc-code-mini {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: #141713;
+  color: #efe9de;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+
+/* Interactive CSS Custom Properties Lab */
+.css-lab-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.css-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.css-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--parchment);
+  border: 1px solid var(--parchment-border);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.css-field--wide {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-content: stretch;
+  gap: 6px;
+}
+
+.css-actions-row {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.css-preview-card {
+  border-radius: var(--preview-radius, 18px);
+  background: var(--preview-bg, #fbf7f0);
+  color: var(--preview-text, #1f1a16);
+  padding: 20px;
+  border: 2px solid var(--preview-primary, #00582c);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.14);
+  display: grid;
+  gap: 12px;
+}
+
+.css-preview-title {
+  margin: 0;
+  font-weight: 700;
+  color: var(--preview-primary, #00582c);
+  font-size: 0.95rem;
+}
+
+.css-preview-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.css-preview-bar > div {
+  width: 68%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--preview-primary, #00582c), var(--preview-crema, #c68b4e));
+}
+
+.css-preview-part {
+  justify-self: start;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--preview-primary, #00582c) 35%, transparent);
+  background: transparent;
+  color: var(--preview-primary, #00582c);
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+}
+
+/* API Tables */
+.api-tables-grid {
+  display: grid;
+  gap: 22px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--parchment-border);
+  background: var(--parchment-card);
+}
+
+.api-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.86rem;
+}
+
+.api-table th {
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--litha-green);
+  background: rgba(0, 88, 44, 0.05);
+  border-bottom: 1px solid var(--parchment-border);
+}
+
+.api-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid rgba(217, 207, 190, 0.55);
+  vertical-align: top;
+}
+
+.api-table tr:last-child td {
+  border-bottom: none;
+}
+
+.api-table code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: rgba(27, 23, 20, 0.07);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+/* Dark RSE Manifesto & Footer */
+.rse-footer {
+  background: var(--obsidian-deep);
+  color: var(--paper-text);
+  padding: 68px 20px 44px;
+  border-top: 1px solid var(--obsidian-border);
+}
+
+.rse-container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: grid;
+  gap: 28px;
+}
+
+.rse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rse-card {
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--obsidian-border);
+}
+
+.rse-metric {
+  font-family: var(--font-mono);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--crema-light);
+  margin-bottom: 8px;
+}
+
+.rse-card h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.rse-card p {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--paper-muted);
+}
+
+.footer-bottom {
+  padding-top: 20px;
+  border-top: 1px solid var(--obsidian-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--paper-muted);
+}
+
+.footer-links {
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 960px) {
+  .docs-cards-2col,
+  .css-lab-grid,
+  .rse-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .css-controls {
+    grid-template-columns: 1fr;
+  }
+}

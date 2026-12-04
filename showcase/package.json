@@ -1,0 +1,18 @@
+{
+  "name": "litha-atelier-showcase",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Litha Espresso Chartres — Scroll-scrubbed interactive showcase, multi-coffee playground & developer integration documentation for litha-barista-loader.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5174",
+    "build": "vite build",
+    "preview": "vite preview --port 4174",
+    "typecheck": "tsc --noEmit",
+    "assets": "node scripts/build-showcase-assets.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  }
+}

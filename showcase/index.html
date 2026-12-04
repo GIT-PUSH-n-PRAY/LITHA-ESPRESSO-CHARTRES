@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Litha Barista Loader — Extraction Interactive &amp; Documentation</title>
+    <meta
+      name="description"
+      content="Litha Barista Loader : extraction interactive pilotée au scroll, banc d'essai des 6 boissons et documentation d'intégration multi-frameworks."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2300582C'/%3E%3Cpath d='M9 12h14v7a7 7 0 0 1-14 0z' fill='%23f5efe4'/%3E%3Cpath d='M12 8c0-2 2-2 2-4m4 4c0-2 2-2 2-4' stroke='%23c88d51' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#bench">Aller au playground</a>
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <header class="atelier-nav">
+      <div class="atelier-nav__dock">
+        <a class="brand-lockup" href="#anatomy">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 10h14v4a7 7 0 0 1-14 0v-4Z" fill="#f5efe4" />
+              <path d="M19 11h1.5a2.5 2.5 0 0 1 0 5H19" stroke="#e4b480" stroke-width="2" />
+              <path d="M9 6c0-1.6 1.5-2 1.5-3.5M14 6c0-1.6 1.5-2 1.5-3.5" stroke="#e4b480" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-wordmark">
+            <strong>Litha</strong>
+            <span>1.0</span>
+          </span>
+        </a>
+
+        <nav class="segmented nav-segmented" id="nav-segmented" aria-label="Navigation principale">
+          <span class="segmented__glider" aria-hidden="true"></span>
+          <a class="segmented__btn is-active" href="#anatomy" data-i18n="nav.anatomy">Extraction</a>
+          <a class="segmented__btn" href="#bench" data-i18n="nav.bench">Playground</a>
+          <a class="segmented__btn" href="#docs" data-i18n="nav.docs">Documentation</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div class="segmented lang-segmented" id="lang-segmented" role="group" aria-label="Langue">
+            <span class="segmented__glider" aria-hidden="true"></span>
+            <button type="button" class="segmented__btn is-active" data-lang="fr" aria-pressed="true">FR</button>
+            <button type="button" class="segmented__btn" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn--glass btn--icon-only"
+            id="motion-toggle"
+            aria-pressed="false"
+            title="Mouvement réduit"
+            aria-label="Mouvement réduit"
+            data-spotlight
+          >
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+              <path d="M2 10c1.5-4 3.5-4 5 0s3.5 4 5 0M3 5c1-1.5 2.5-1.5 3.5 0" />
+            </svg>
+          </button>
+
+          <button type="button" class="cmd-chip" id="copy-npm-btn" data-copied="false" aria-label="Copier npm install litha-barista-loader">
+            <span class="cmd-chip__prompt">$</span>
+            <span class="cmd-chip__text">npm i litha-barista-loader</span>
+            <span class="cmd-chip__icon" id="copy-npm-icon" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="btn btn--primary" id="quick-modal-btn" data-spotlight>
+            <span id="quick-modal-label">Tester</span>
+            <span class="btn__chip" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 11.5 11.5 4.5" />
+                <path d="M5.5 4.5h6v6" />
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app">
+      <section id="anatomy" class="scroll-chamber" aria-label="Anatomie de l'extraction"></section>
+      <section id="bench" class="bench-section" aria-label="Banc d'essai et documentation"></section>
+      <section id="docs" class="docs-section" aria-label="Documentation technique et laboratoire CSS"></section>
+    </main>
+
+    <footer id="rse-footer" class="rse-footer"></footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
