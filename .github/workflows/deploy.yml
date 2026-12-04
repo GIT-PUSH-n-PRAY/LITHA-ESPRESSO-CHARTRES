@@ -1,4 +1,4 @@
-name: CI and demo
+name: CI and showcase
 
 on:
   push:
@@ -27,13 +27,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npm run build:demo
+      - run: npm run build:showcase
       - if: github.ref == 'refs/heads/main' && !github.event.repository.private
         uses: actions/configure-pages@v5
       - if: github.ref == 'refs/heads/main' && !github.event.repository.private
         uses: actions/upload-pages-artifact@v3
         with:
-          path: demo-dist
+          path: showcase/dist
 
   deploy:
     if: github.ref == 'refs/heads/main' && !github.event.repository.private

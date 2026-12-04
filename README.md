@@ -94,7 +94,7 @@ watch(loading, (on) => (on ? LithaLoader.start() : LithaLoader.stop()));
 
 ```sh
 npm install
-npm run dev       # démo sur http://localhost:5173
+npm run dev       # site vitrine (showcase/) sur http://localhost:5174
 npm test          # tests Vitest
 npm run build     # paquet dans dist/
 npm run media     # assets/raw/video/* -> vidéos WebM + MP4 dans media/ (ffmpeg requis)

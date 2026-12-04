@@ -1,6 +1,5 @@
 node_modules/
 dist/
-demo-dist/
 assets/raw/*
 !assets/raw/.gitkeep
 *.log

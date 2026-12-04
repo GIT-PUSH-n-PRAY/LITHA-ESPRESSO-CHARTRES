@@ -33,16 +33,15 @@
     "url": "git+https://github.com/git-push-n-pray/litha-espresso-chartres.git"
   },
   "scripts": {
-    "dev": "vite --config vite.demo.config.ts",
+    "dev": "vite showcase --config showcase/vite.config.ts",
     "build": "vite build && tsc -p tsconfig.build.json",
-    "build:demo": "vite build --config vite.demo.config.ts",
+    "build:showcase": "vite build showcase --config showcase/vite.config.ts",
     "media": "node scripts/build-media.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p showcase/tsconfig.json --noEmit"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
-    "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
