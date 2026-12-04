@@ -5,3 +5,6 @@ assets/raw/*
 *.log
 .DS_Store
 .env
+.vercel
+.vercel-out/
+.env*
