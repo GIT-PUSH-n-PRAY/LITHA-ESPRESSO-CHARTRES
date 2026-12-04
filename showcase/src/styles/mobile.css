@@ -213,3 +213,38 @@
     gap: 4px;
   }
 }
+
+/* Code tabs (Vanilla TS / React / Vue 3 / Next.js / HTML CDN) scroll instead of being cut off. */
+@media (max-width: 480px) {
+  #code-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #code-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  #code-tabs .segmented__btn {
+    flex-shrink: 0;
+  }
+}
+
+/* Narrow phones: give the progress slider the room (the value is already shown above it). */
+@media (max-width: 400px) {
+  .timeline-pct {
+    display: none;
+  }
+  .timeline-bar {
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+  }
+  .timeline-bar > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 360px) {
+  .segmented--full .segmented__btn svg {
+    display: none;
+  }
+}
