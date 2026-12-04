@@ -349,8 +349,43 @@ export function mountPlaygroundBench(root: HTMLElement, initialLang: Lang): Benc
       cancelAnimationFrame(errorRaf);
       errorRaf = 0;
     }
+    stopChase();
     video.pause();
+    video.playbackRate = 1;
     video.loop = false;
+  }
+
+  // Real-progress simulation: play the clip toward the target time instead of seeking on
+  // every tick. Seeks show one decoded frame at a time, which stutters on phones.
+  let chaseTarget = 0;
+  let chaseRaf = 0;
+  function stopChase() {
+    if (chaseRaf) cancelAnimationFrame(chaseRaf);
+    chaseRaf = 0;
+  }
+  function chaseTo(t: number) {
+    chaseTarget = t;
+    if (video.currentTime > t + 0.25) {
+      try {
+        video.currentTime = t;
+      } catch {
+        // wait for metadata
+      }
+    }
+    if (chaseRaf) return;
+    const step = () => {
+      const gap = chaseTarget - video.currentTime;
+      if (gap > 0.03) {
+        video.playbackRate = Math.min(4, Math.max(0.5, gap / 0.3));
+        if (video.paused) void video.play().catch(() => undefined);
+        chaseRaf = requestAnimationFrame(step);
+      } else {
+        video.pause();
+        video.playbackRate = 1;
+        chaseRaf = 0;
+      }
+    };
+    chaseRaf = requestAnimationFrame(step);
   }
 
   function syncModeSegmented() {
@@ -361,7 +396,7 @@ export function mountPlaygroundBench(root: HTMLElement, initialLang: Lang): Benc
     syncSegmentedGlider(modeSegmented);
   }
 
-  function syncVideoFrame(pct: number, forceShowVideo = false) {
+  function syncVideoFrame(pct: number, forceShowVideo = false, chase = false) {
     const scene = getScene(activeSceneId);
     const isErr = !forceShowVideo && (scene.isError || mode === 'error');
 
@@ -390,10 +425,15 @@ export function mountPlaygroundBench(root: HTMLElement, initialLang: Lang): Benc
     const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : clipMeta.duration;
     const targetDrink = scene.isError ? 'espresso' : scene.drink;
     const t = timeFor(targetDrink, pct, dur);
-    try {
-      if (Math.abs(video.currentTime - t) > 0.02) video.currentTime = t;
-    } catch {
-      // Wait for metadata
+    if (chase) {
+      chaseTo(t);
+    } else {
+      stopChase();
+      try {
+        if (Math.abs(video.currentTime - t) > 0.02) video.currentTime = t;
+      } catch {
+        // Wait for metadata
+      }
     }
 
     const phase = pct >= 99 ? 'ready' : phaseFor(targetDrink, pct);
@@ -589,7 +629,7 @@ export function mountPlaygroundBench(root: HTMLElement, initialLang: Lang): Benc
       if (token !== simRunToken) return;
       p = Math.min(100, p + 3 + Math.random() * 5);
       setProgressUi(p);
-      syncVideoFrame(progress, true);
+      syncVideoFrame(progress, true, true);
     }
     if (token === simRunToken) {
       isSimPlaying = false;

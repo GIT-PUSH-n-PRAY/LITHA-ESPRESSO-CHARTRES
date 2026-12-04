@@ -1,0 +1,215 @@
+/* Tablet & phone layout fixes. Loaded last so it wins over the base sheets. */
+
+/* Section tabs collapse below 1080px (the base .segmented rule used to override this). */
+@media (max-width: 1080px) {
+  .atelier-nav .nav-segmented {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .atelier-nav .cmd-chip {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  /* Stack every chapter card in one cell: the box is as tall as the tallest card. */
+  .hero-chapters {
+    display: grid;
+    min-height: 0;
+  }
+  .chapter-card {
+    position: relative;
+    inset: auto;
+    grid-area: 1 / 1;
+  }
+
+  /* The machine fits its row instead of spilling over the cards below it. */
+  .machine-stage {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+  }
+  .machine-canvas-wrap {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    height: 100%;
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .scroll-stage {
+    padding: 64px 12px 10px;
+    min-height: 0;
+    gap: 8px;
+  }
+  .hero-eyebrow {
+    display: none;
+  }
+  .hero-title {
+    font-size: clamp(1.45rem, 7vw, 1.9rem);
+  }
+  .hero-actions {
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  /* Machine takes what is left; card and gauges keep their natural height. */
+  .stage-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(120px, 1fr) auto auto;
+    gap: 8px;
+    min-height: 0;
+    height: 100%;
+  }
+  .machine-stage {
+    grid-row: 1;
+  }
+  .hero-chapters {
+    grid-row: 2;
+  }
+  .hero-hud {
+    grid-row: 3;
+  }
+
+  .chapter-card {
+    padding: 10px 12px;
+  }
+  .chapter-meta {
+    margin-bottom: 4px;
+  }
+  .chapter-card h2 {
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+  }
+  .chapter-card p {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .chapter-call {
+    display: none;
+  }
+
+  .hud-panel {
+    padding: 8px 10px;
+  }
+  .hud-panel__header {
+    display: none;
+  }
+  .hud-gauge-row {
+    grid-template-columns: 48px 1fr;
+    gap: 10px;
+  }
+  .manometer-svg {
+    width: 48px;
+    height: 48px;
+  }
+  .hud-readouts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px 8px;
+  }
+  .readout-item strong {
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .readout-item span {
+    font-size: 0.56rem;
+  }
+
+  .hero-footer-cue {
+    padding-top: 6px;
+    font-size: 0.68rem;
+  }
+
+  /* API tables become one card per row instead of a squeezed, sideways-scrolling grid. */
+  .table-wrap {
+    overflow-x: visible;
+  }
+  .api-table thead {
+    display: none;
+  }
+  .api-table,
+  .api-table tbody,
+  .api-table tr,
+  .api-table td {
+    display: block;
+    width: 100%;
+  }
+  .api-table tr {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(217, 207, 190, 0.55);
+  }
+  .api-table tr:last-child {
+    border-bottom: none;
+  }
+  .api-table td {
+    padding: 2px 0;
+    border-bottom: none;
+    overflow-wrap: anywhere;
+  }
+  .api-table td:first-child code {
+    font-weight: 600;
+  }
+}
+
+/* Very short phones (or Safari with both toolbars): give the machine the room. */
+@media (max-width: 700px) and (max-height: 640px) {
+  .hero-actions {
+    display: none;
+  }
+}
+
+/* Narrow phones: keep the dock inside the screen. */
+@media (max-width: 360px) {
+  .brand-wordmark,
+  #motion-toggle {
+    display: none;
+  }
+  .atelier-nav__dock {
+    gap: 8px;
+  }
+}
+
+/* Bigger hit areas on touch screens. */
+@media (pointer: coarse) {
+  .segmented__btn {
+    min-height: 36px;
+  }
+  .swatch-dot {
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
+
+/* Grid children may shrink below their code blocks' width (no sideways page scroll). */
+.bench-split > *,
+.machine-console > *,
+.docs-cards-2col > *,
+.css-lab-grid > * {
+  min-width: 0;
+}
+
+/* Full-width segmented controls (Progression / Indéterminé / Erreur) fit narrow phones. */
+@media (max-width: 400px) {
+  .segmented--full {
+    grid-auto-columns: minmax(0, 1fr);
+    max-width: 100%;
+  }
+  .segmented--full .segmented__btn {
+    min-width: 0;
+    padding-left: 4px;
+    padding-right: 4px;
+    font-size: 0.7rem;
+    gap: 4px;
+  }
+}

@@ -3,6 +3,7 @@ import './styles/controls.css';
 import './styles/hero.css';
 import './styles/bench.css';
 import './styles/docs.css';
+import './styles/mobile.css';
 
 import { preloadDrinks, setMediaBase } from './loader-lib/src/index';
 import { COPY, type Lang } from './data/i18n';
