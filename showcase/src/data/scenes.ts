@@ -317,10 +317,8 @@ export function generateCode(scene: SceneSpec, fw: FrameworkTab, opts: SceneCode
 <button id="brew-btn">${lang === 'fr' ? 'Lancer' : 'Start'}</button>
 
 <script type="module">
-  import { LithaLoader, setMediaBase } from 'https://cdn.jsdelivr.net/npm/litha-barista-loader/+esm';
-
-  // ${lang === 'fr' ? 'Optionnel : pointez vers vos clips hébergés localement' : 'Optional: point to self-hosted media files'}
-  setMediaBase('https://cdn.jsdelivr.net/npm/litha-barista-loader/dist/');
+  // ${lang === 'fr' ? 'Les clips vidéo sont lus à côté de ce fichier : rien à configurer' : 'Drink clips load from next to this file: nothing to configure'}
+  import { LithaLoader } from 'https://cdn.jsdelivr.net/npm/litha-barista-loader@1/dist/litha-barista-loader.js';
 
   document.getElementById('brew-btn')?.addEventListener('click', async () => {
     LithaLoader.start(${optStr});
@@ -381,11 +379,10 @@ ${body}
     const disabledAttr = isIndet ? ' disabled={isLoading}' : '';
 
     return `${hookImports}
-import { LithaLoader, preloadDrinks, setMediaBase } from 'litha-barista-loader';
+import { LithaLoader, preloadDrinks } from 'litha-barista-loader';
 
 export function ${scene.drink.replace(/(^|-)([a-z])/g, (_, __, c: string) => c.toUpperCase())}Button() {
   useEffect(() => {
-    setMediaBase(new URL('/media/', window.location.origin).href);
     void preloadDrinks(['${scene.drink}']);
   }, []);
 
@@ -402,7 +399,7 @@ ${hookBody}
   if (fw === 'vue') {
     return `<script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
-import { LithaLoader, preloadDrinks, setMediaBase } from 'litha-barista-loader';
+import { LithaLoader, preloadDrinks } from 'litha-barista-loader';
 
 async function handleAction() {
   LithaLoader.start(${optStr});
@@ -425,7 +422,6 @@ async function handleAction() {
 
 const onRetry = () => queueMicrotask(() => void handleAction());
 onMounted(() => {
-  setMediaBase(new URL('/media/', window.location.origin).href);
   void preloadDrinks(['${scene.drink}']);
   LithaLoader.element.addEventListener('litha:retry', onRetry);
 });
@@ -439,13 +435,12 @@ onUnmounted(() => LithaLoader.element.removeEventListener('litha:retry', onRetry
 
   if (fw === 'nextjs') {
     return `'use client';
-// Next.js App Router (Vercel) — place dist/*.webm|mp4 in public/media/
+// Next.js App Router (Vercel): drink clips load from jsDelivr, nothing to copy
 import { useCallback } from 'react';
 
 export function LithaActionButton() {
   const trigger = useCallback(async () => {
-    const { LithaLoader, setMediaBase } = await import('litha-barista-loader');
-    setMediaBase(new URL('/media/', window.location.origin).href);
+    const { LithaLoader } = await import('litha-barista-loader');
     LithaLoader.start(${optStr});
 
     try {
@@ -479,9 +474,8 @@ export function LithaActionButton() {
 
   // Vanilla TS/JS tailored per scene
   if (scene.isError || opts.mode === 'error') {
-    return `import { LithaLoader, preloadDrinks, setMediaBase } from 'litha-barista-loader';
+    return `import { LithaLoader, preloadDrinks } from 'litha-barista-loader';
 
-setMediaBase(new URL('/media/', window.location.origin).href);
 void preloadDrinks(['${scene.drink}', 'error']);
 
 async function syncWithRetry() {
@@ -503,9 +497,8 @@ void syncWithRetry();`;
   }
 
   if (opts.mode === 'indeterminate') {
-    return `import { LithaLoader, preloadDrinks, setMediaBase } from 'litha-barista-loader';
+    return `import { LithaLoader, preloadDrinks } from 'litha-barista-loader';
 
-setMediaBase(new URL('/media/', window.location.origin).href);
 void preloadDrinks(['${scene.drink}']);
 
 // ${lang === 'fr' ? 'Mode indéterminé : boucle fluide jusqu’à stop()' : 'Indeterminate mode: smooth barista loop until stop()'}
@@ -520,9 +513,8 @@ try {
   }
 
   if (scene.id === 'espresso') {
-    return `import { LithaLoader, preloadDrinks, setMediaBase } from 'litha-barista-loader';
+    return `import { LithaLoader, preloadDrinks } from 'litha-barista-loader';
 
-setMediaBase(new URL('/media/', window.location.origin).href);
 void preloadDrinks(['espresso']);
 
 export async function downloadWithExtraction(url: string) {
@@ -543,9 +535,8 @@ export async function downloadWithExtraction(url: string) {
   }
 
   if (scene.id === 'ristretto') {
-    return `import { LithaLoader, preloadDrinks, setMediaBase } from 'litha-barista-loader';
+    return `import { LithaLoader, preloadDrinks } from 'litha-barista-loader';
 
-setMediaBase(new URL('/media/', window.location.origin).href);
 void preloadDrinks(['espresso']); // ${lang === 'fr' ? 'ristretto partage le clip espresso (0–60%)' : 'ristretto shares the espresso clip (0–60%)'}
 
 export async function saveQuickMutation(payload: unknown) {
@@ -558,9 +549,8 @@ export async function saveQuickMutation(payload: unknown) {
   }
 
   if (scene.id === 'cappuccino') {
-    return `import { LithaLoader, preloadDrinks, setMediaBase } from 'litha-barista-loader';
+    return `import { LithaLoader, preloadDrinks } from 'litha-barista-loader';
 
-setMediaBase(new URL('/media/', window.location.origin).href);
 void preloadDrinks(['cappuccino']);
 
 export async function runThreeStagePipeline() {
@@ -577,9 +567,8 @@ export async function runThreeStagePipeline() {
   }
 
   // latte-macchiato
-  return `import { LithaLoader, preloadDrinks, setMediaBase } from 'litha-barista-loader';
+  return `import { LithaLoader, preloadDrinks } from 'litha-barista-loader';
 
-setMediaBase(new URL('/media/', window.location.origin).href);
 void preloadDrinks(['latte-macchiato']);
 
 LithaLoader.start(${optStr});

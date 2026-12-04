@@ -4,6 +4,7 @@
   "description": "Loader modal framework-agnostic : une machine à espresso Litha remplit une tasse au rythme de votre chargement. Zéro dépendance.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://gitpushnpray.eu/coffee-playground/",
   "main": "./dist/litha-barista-loader.umd.cjs",
   "module": "./dist/litha-barista-loader.js",
   "types": "./dist/src/index.d.ts",
@@ -32,18 +33,24 @@
     "type": "git",
     "url": "git+https://github.com/git-push-n-pray/litha-espresso-chartres.git"
   },
+  "bugs": {
+    "url": "https://github.com/git-push-n-pray/litha-espresso-chartres/issues"
+  },
   "scripts": {
     "dev": "vite showcase --config showcase/vite.config.ts",
     "build": "vite build && tsc -p tsconfig.build.json",
     "build:showcase": "vite build showcase --config showcase/vite.config.ts",
     "media": "node scripts/build-media.mjs",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc -p showcase/tsconfig.json --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p showcase/tsconfig.json --noEmit",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "sync:showcase": "rm -rf showcase/src/loader-lib/src && cp -r src showcase/src/loader-lib/src && cp shared/types.ts showcase/src/loader-lib/shared/types.ts"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
     "typescript": "^5.9.3",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"
-  }
+  },
+  "sideEffects": true
 }

@@ -8,7 +8,7 @@ Un indicateur de chargement en fenêtre modale : une machine à espresso aux cou
 
 Composant Web autonome (`<litha-loader>`), sans dépendance, utilisable avec n'importe quel framework.
 
-- Démo : _(lien GitHub Pages à venir)_
+- Démo : [gitpushnpray.eu/coffee-playground](https://gitpushnpray.eu/coffee-playground/)
 - Paquet npm : [`litha-barista-loader`](https://www.npmjs.com/package/litha-barista-loader)
 
 ### Installation
@@ -21,7 +21,7 @@ Ou sans outil de build :
 
 ```html
 <script type="module">
-  import { LithaLoader } from 'https://cdn.jsdelivr.net/npm/litha-barista-loader/+esm';
+  import { LithaLoader } from 'https://cdn.jsdelivr.net/npm/litha-barista-loader@1/dist/litha-barista-loader.js';
 </script>
 ```
 
@@ -66,6 +66,22 @@ LithaLoader.error('Le serveur ne répond pas.');
 | `closeOnDone` | `boolean` | `true` |
 | `label` | `string` | `'Chargement en cours'` |
 | `theme` | `{ primary, bg, text, crema }` | couleurs Litha |
+
+### Médias (clips vidéo)
+
+Les boissons sont de vraies vidéos courtes (WebM VP9 + MP4 H.264, ~1 Mo au total), livrées dans `dist/` à côté du bundle. Aucune configuration n'est nécessaire :
+
+- via `<script>` ou le CDN, les clips sont lus à côté du fichier JS ;
+- avec un bundler (Vite, webpack, Next.js), qui ne copie pas ces fichiers, le loader les charge depuis jsDelivr, à la version exacte du paquet installé ;
+- pour tout héberger soi-même (sans requête tierce), copiez `dist/*.webm`, `dist/*.mp4` et `dist/error.webp` dans votre dossier public, puis :
+
+```js
+import { setMediaBase, preloadDrinks } from 'litha-barista-loader';
+setMediaBase('/media/');          // désactive le repli CDN
+preloadDrinks(['espresso']);      // optionnel : préchargement au démarrage
+```
+
+Si aucun clip n'est disponible, une machine vectorielle SVG prend le relais.
 
 ### Personnalisation
 
@@ -121,6 +137,6 @@ await LithaLoader.stop();                 // serve, then close
 LithaLoader.error();                      // channeling error state
 ```
 
-Options, events, CSS variables and accessibility notes are the same as in the French section above. `prefers-reduced-motion` is respected. Sound is procedural (Web Audio, no files) and off by default.
+Live demo: [gitpushnpray.eu/coffee-playground](https://gitpushnpray.eu/coffee-playground/). Options, events, CSS variables and accessibility notes are the same as in the French section above. Drink clips (~1 MB of WebM/MP4 in `dist/`) need no setup: with a bundler that does not copy them, they load from jsDelivr pinned to the installed version; call `setMediaBase('/media/')` to self-host them instead. An SVG machine is the last-resort fallback. `prefers-reduced-motion` is respected. Sound is procedural (Web Audio, no files) and off by default.
 
 Licence: MIT.

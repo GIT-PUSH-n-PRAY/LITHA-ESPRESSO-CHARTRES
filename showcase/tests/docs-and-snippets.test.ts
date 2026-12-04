@@ -24,7 +24,7 @@ function extractSnippetSource(code: string, fw: FrameworkTab): { ext: string; so
   if (fw === 'cdn') {
     const m = code.match(/<script type="module">\n([\s\S]*?)\n<\/script>/);
     const body = (m ? m[1] : '').replace(
-      "https://cdn.jsdelivr.net/npm/litha-barista-loader/+esm",
+      "https://cdn.jsdelivr.net/npm/litha-barista-loader@1/dist/litha-barista-loader.js",
       'litha-barista-loader',
     );
     return { ext: '.ts', source: body };

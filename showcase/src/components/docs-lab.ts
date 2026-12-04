@@ -35,10 +35,10 @@ export function mountDocsLab(docsRoot: HTMLElement, footerRoot: HTMLElement, ini
                 : 'Install the zero-dependency npm package, or import it directly via native ES modules from jsDelivr.'
             }</p>
             <pre class="doc-code-mini"><code>npm install litha-barista-loader</code></pre>
-            <pre class="doc-code-mini"><code>import { LithaLoader, setMediaBase, preloadDrinks } from 'litha-barista-loader';
+            <pre class="doc-code-mini"><code>import { LithaLoader, preloadDrinks } from 'litha-barista-loader';
 
-setMediaBase(new URL('/media/', window.location.origin).href);
-preloadDrinks(['espresso', 'cappuccino']);</code></pre>
+preloadDrinks(['espresso', 'cappuccino']); // optional warm-up
+LithaLoader.start({ drink: 'espresso' });</code></pre>
           </article>
 
           <article class="doc-panel">

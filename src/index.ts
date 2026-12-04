@@ -1,7 +1,8 @@
 export { LithaLoader, define, TAG } from './core/api';
 export { LithaLoaderElement } from './core/element';
 export { PHASES, LOOP, phaseFor, frameFor, timeFor, progressAt, clamp } from './core/phases';
-export { setMediaBase, setSpriteBase, preloadDrinks } from './render/media';
+export { setMediaBase, setSpriteBase, preloadDrinks, CDN_BASE } from './render/media';
+export { VERSION } from './version';
 export type {
   Drink,
   Phase,

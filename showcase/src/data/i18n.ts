@@ -189,9 +189,9 @@ export const COPY: Record<Lang, Dictionary> = {
       subtitle:
         'Construit en Web Component natif avec Shadow DOM isolé, fallback vectoriel SVG instantané et synthèse audio Web Audio sans aucun fichier MP3.',
       quickstartTitle: 'Installation & Hébergement des médias',
-      mediaNoteTitle: 'Astuce Vercel / Vite / Next.js : setMediaBase()',
+      mediaNoteTitle: 'Vite / Next.js / Vercel : les clips sans configuration',
       mediaNoteBody:
-        'Les clips légers (.webm VP9 + .mp4 H.264) sont fournis dans dist/. Copiez-les dans public/media/ (ou pointez vers un CDN) puis appelez setMediaBase(new URL("/media/", window.location.origin).href) et preloadDrinks(["espresso"]) au démarrage.',
+        'Aucune configuration : si un bundler ne copie pas les clips (.webm VP9 + .mp4 H.264, ~1 Mo dans dist/), le loader les charge depuis jsDelivr, à la version exacte du paquet. Pour tout héberger vous-même, copiez dist/*.webm, *.mp4 et error.webp dans public/media/ puis appelez setMediaBase(new URL("/media/", window.location.origin).href) ; preloadDrinks(["espresso"]) au démarrage évite toute attente.',
       cssLabTitle: 'Bac à sable CSS Custom Properties & ::part()',
       cssLabSubtitle: 'Modifiez les jetons ci-dessous en direct et copiez la feuille de style prête pour votre projet.',
       cssPreviewTitle: 'Aperçu en direct',
@@ -323,9 +323,9 @@ export const COPY: Record<Lang, Dictionary> = {
       subtitle:
         'Built as an encapsulated Shadow DOM Web Component with instant SVG machine fallback and zero-file Web Audio pump synthesis.',
       quickstartTitle: 'Install & Media Asset Routing',
-      mediaNoteTitle: 'Vercel / Vite / Next.js Tip: setMediaBase()',
+      mediaNoteTitle: 'Vite / Next.js / Vercel: clips with zero config',
       mediaNoteBody:
-        'Compact clips (.webm VP9 + .mp4 H.264) ship inside dist/. Serve them from public/media/ (or a CDN) and call setMediaBase(new URL("/media/", window.location.origin).href) + preloadDrinks(["espresso"]) at app boot.',
+        'Zero config: when a bundler does not copy the clips (.webm VP9 + .mp4 H.264, ~1 MB in dist/), the loader fetches them from jsDelivr, pinned to the exact package version. To self-host, copy dist/*.webm, *.mp4 and error.webp into public/media/ and call setMediaBase(new URL("/media/", window.location.origin).href); preloadDrinks(["espresso"]) at app boot removes any wait.',
       cssLabTitle: 'Live CSS Custom Properties & ::part() Sandbox',
       cssLabSubtitle: 'Tune the tokens below in real time and copy the exact CSS override for your stylesheet.',
       cssPreviewTitle: 'Live Token Preview',
