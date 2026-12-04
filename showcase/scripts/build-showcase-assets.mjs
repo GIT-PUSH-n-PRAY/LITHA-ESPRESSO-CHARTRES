@@ -133,6 +133,19 @@ async function buildStudioClip(name, recipe) {
   ]);
 
   const { duration } = probe(mp4);
+
+  // Poster frame: iOS Safari leaves a <video> black until playback starts, so the
+  // playground shows this still (the bench's default 38 % progress) until then.
+  const poster = join(PUBLIC_STUDIO_DIR, `${name}.poster.webp`);
+  run('ffmpeg', [
+    '-y', '-v', 'error',
+    '-ss', String(Math.round(duration * 0.38 * 1000) / 1000),
+    '-i', mp4,
+    '-frames:v', '1',
+    '-c:v', 'libwebp',
+    '-quality', '80',
+    poster,
+  ]);
   const kbWebm = Math.round(((await stat(webm)).size / 1024) * 10) / 10;
   const kbMp4 = Math.round(((await stat(mp4)).size / 1024) * 10) / 10;
   console.log(`[studio] ${name}: ${w}x${h}, ${duration.toFixed(2)}s, webm ${kbWebm} KB, mp4 ${kbMp4} KB`);

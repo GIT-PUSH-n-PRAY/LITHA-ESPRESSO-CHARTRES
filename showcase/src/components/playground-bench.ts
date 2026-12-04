@@ -418,8 +418,7 @@ export function mountPlaygroundBench(root: HTMLElement, initialLang: Lang): Benc
     const clipMeta = STUDIO_MEDIA.clips[scene.clipKey === 'error' ? 'espresso' : scene.clipKey];
     const targetSrc = `./studio/${clipMeta.src}.${videoExt}`;
     if (video.getAttribute('src') !== targetSrc) {
-      video.setAttribute('src', targetSrc);
-      video.load();
+      setClip(clipMeta.src, targetSrc);
     }
 
     const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : clipMeta.duration;
@@ -445,6 +444,26 @@ export function mountPlaygroundBench(root: HTMLElement, initialLang: Lang): Benc
     hudBar.textContent = `${bar} BAR · ${Math.round(pct)} %`;
     statusLine.textContent = messageFor(targetDrink, phase) || messageFor(targetDrink, 'extraction');
   }
+
+  // iOS Safari ignores preload and paints nothing until playback, so each clip gets a
+  // poster frame. The first touch on the console also starts the download, so scrubbing
+  // shows real frames right away.
+  function setClip(name: string, src: string) {
+    video.poster = `./studio/${name}.poster.webp`;
+    video.setAttribute('src', src);
+    video.load();
+  }
+  let mediaUnlocked = false;
+  root.querySelector('.machine-console')?.addEventListener(
+    'pointerdown',
+    () => {
+      if (mediaUnlocked) return;
+      mediaUnlocked = true;
+      // loadedmetadata below puts the clip back on the current progress.
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && !video.hidden) video.load();
+    },
+    { passive: true },
+  );
 
   video.addEventListener('loadedmetadata', () => {
     if (mode !== 'indeterminate') syncVideoFrame(progress);
@@ -652,8 +671,7 @@ export function mountPlaygroundBench(root: HTMLElement, initialLang: Lang): Benc
     const clipMeta = STUDIO_MEDIA.clips[scene.clipKey === 'error' ? 'espresso' : scene.clipKey];
     const targetSrc = `./studio/${clipMeta.src}.${videoExt}`;
     if (video.getAttribute('src') !== targetSrc) {
-      video.setAttribute('src', targetSrc);
-      video.load();
+      setClip(clipMeta.src, targetSrc);
     }
 
     const loop = LOOP[scene.drink];
