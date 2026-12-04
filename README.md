@@ -1,6 +1,18 @@
 # Litha Barista Loader
 
-[Français](#français) · [English](#english)
+<p align="center">
+  <a href="docs/demo/litha-demo.mp4">
+    <img src="docs/demo/litha-demo.webp" alt="Démo vidéo de Litha Barista Loader : la machine Litha prépare un espresso pendant le chargement" width="100%" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="docs/demo/litha-demo.mp4"><b>▶ Voir la vidéo avec le son</b> · <b>Watch with sound</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://gitpushnpray.eu/coffee-playground/">Démo en ligne · Live demo</a>
+</p>
+
+<p align="center"><b>README :</b> <a href="#français">Français</a> · <a href="#english">English</a></p>
 
 ## Français
 
